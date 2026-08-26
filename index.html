@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary & Expressions List</title>
+    <!-- Load Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load FontAwesome for speaker icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Load Google Fonts (Inter for English, Cairo for Arabic) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .arabic-text {
+            font-family: 'Cairo', sans-serif;
+        }
+        .play-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .play-btn:hover {
+            transform: scale(1.1);
+            color: #2563eb; /* Tailwind blue-600 */
+        }
+        .play-btn:active {
+            transform: scale(0.95);
+        }
+        .word-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .word-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="text-gray-800 min-h-screen">
+    
+    <header class="bg-blue-600 text-white shadow-lg py-8 mb-10">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2">English Vocabulary & Expressions</h1>
+            <p class="arabic-text text-lg text-blue-100" dir="rtl">قائمة الكلمات والتعبيرات مع النطق والأمثلة</p>
+            
+            <div class="mt-6 flex justify-center items-center gap-4 bg-white/20 p-2 rounded-full w-fit mx-auto backdrop-blur-sm" dir="rtl">
+                <button onclick="increaseSpeed()" class="text-white hover:bg-white/30 focus:outline-none p-2 rounded-full transition w-10 h-10 flex items-center justify-center shadow-sm" title="تسريع الصوت">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <span id="speed-display" class="text-white font-bold text-sm w-24 arabic-text text-center">السرعة: 0.9x</span>
+                <button onclick="decreaseSpeed()" class="text-white hover:bg-white/30 focus:outline-none p-2 rounded-full transition w-10 h-10 flex items-center justify-center shadow-sm" title="إبطاء الصوت">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 pb-16">
+        <!-- This grid will be populated by JavaScript -->
+        <div id="vocab-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Cards will be injected here -->
+        </div>
+    </main>
+
+    <script>
+        // Data array containing all words, examples, and translations
+        const vocabularyData = [
+            { word: "act in a certain way", exampleEn: "He tends to act in a certain way when he is nervous.", exampleAr: "يميل إلى التصرف بطريقة معينة عندما يكون متوتراً." },
+            { word: "the loudest person", exampleEn: "She is always the loudest person in the room.", exampleAr: "هي دائماً أعلى شخص صوتاً في الغرفة." },
+            { word: "over time", exampleEn: "Your skills will improve over time with practice.", exampleAr: "سوف تتحسن مهاراتك بمرور الوقت مع الممارسة." },
+            { word: "save lives", exampleEn: "Doctors work hard to save lives every day.", exampleAr: "يعمل الأطباء بجد لإنقاذ الأرواح كل يوم." },
+            { word: "beyond my look", exampleEn: "You need to look beyond my look to understand who I am.", exampleAr: "تحتاج إلى أن تنظر إلى ما هو أبعد من مظهري لتفهم من أنا." },
+            { word: "what you really are inside", exampleEn: "It is important to show what you really are inside.", exampleAr: "من المهم أن تظهر حقيقتك من الداخل." },
+            { word: "my voice matters", exampleEn: "I vote in elections because I believe my voice matters.", exampleAr: "أنا أصوت في الانتخابات لأنني أؤمن أن صوتي يهم." },
+            { word: "follow his curiosity", exampleEn: "A good scientist must follow his curiosity.", exampleAr: "يجب على العالم الجيد أن يتبع فضوله." },
+            { word: "fit in", exampleEn: "It was hard for him to fit in at the new school.", exampleAr: "كان من الصعب عليه التأقلم في المدرسة الجديدة." },
+            { word: "believe in", exampleEn: "I strongly believe in the power of education.", exampleAr: "أنا أؤمن بشدة بقوة التعليم." },
+            { word: "individual", exampleEn: "Every individual has the right to free speech.", exampleAr: "لكل فرد الحق في حرية التعبير." },
+            { word: "personal", exampleEn: "Please keep this information strictly personal.", exampleAr: "يرجى إبقاء هذه المعلومات شخصية بحتة." },
+            { word: "kind", exampleEn: "It is always good to be kind to animals.", exampleAr: "من الجيد دائماً أن تكون لطيفاً مع الحيوانات." },
+            { word: "discovery", exampleEn: "The discovery of electricity changed the world.", exampleAr: "اكتشاف الكهرباء غيّر العالم." },
+            { word: "respect", exampleEn: "We must show respect to our elders and teachers.", exampleAr: "يجب أن نظهر الاحترام لكبار السن ومعلمينا." },
+            { word: "stress", exampleEn: "Too much stress can negatively affect your health.", exampleAr: "الكثير من التوتر يمكن أن يؤثر سلباً على صحتك." },
+            { word: "individuality", exampleEn: "Expressing your individuality makes you unique.", exampleAr: "التعبير عن فرديتك (شخصيتك المستقلة) يجعلك مميزاً." },
+            { word: "personality", exampleEn: "She has a very cheerful and friendly personality.", exampleAr: "لديها شخصية مرحة وودودة للغاية." },
+            { word: "kindness", exampleEn: "Kindness is a language that everyone can understand.", exampleAr: "اللطف هو لغة يمكن للجميع فهمها." },
+            { word: "self-discovery", exampleEn: "Traveling alone can be a great journey of self-discovery.", exampleAr: "يمكن أن يكون السفر وحيداً رحلة عظيمة لاكتشاف الذات." },
+            { word: "self-respect", exampleEn: "Having self-respect is the foundation of a good life.", exampleAr: "احترام الذات هو أساس الحياة الجيدة." },
+            { word: "stressed", exampleEn: "He felt very stressed before his final university exams.", exampleAr: "شعر بتوتر شديد قبل امتحاناته الجامعية النهائية." },
+            { word: "fit", exampleEn: "These new shoes don't fit me very well.", exampleAr: "هذا الحذاء الجديد لا يناسبني (مقاسه) جيداً." },
+            { word: "strength", exampleEn: "Her greatest strength is her endless patience.", exampleAr: "أعظم نقاط قوتها هي صبرها الذي لا ينتهي." },
+            { word: "unique", exampleEn: "Every person's fingerprint is completely unique.", exampleAr: "بصمة إصبع كل شخص فريدة من نوعها تماماً." },
+            { word: "real", exampleEn: "Is this diamond necklace real or is it fake?", exampleAr: "هل هذا العقد الماسي حقيقي أم أنه مزيف؟" },
+            { word: "confident", exampleEn: "She is very confident in her public speaking abilities.", exampleAr: "إنها واثقة جداً في قدراتها على التحدث أمام الجمهور." },
+            { word: "value", exampleEn: "We should value time much more than money.", exampleAr: "يجب أن نقدر (نُثَمّن) الوقت أكثر بكثير من المال." },
+            { word: "support", exampleEn: "Thank you for your continued support during hard times.", exampleAr: "شكرا لك على دعمك المستمر خلال الأوقات الصعبة." },
+            { word: "suit", exampleEn: "That dark blue dress really suits you.", exampleAr: "هذا الفستان الأزرق الداكن يناسبك حقاً (يليق بك)." },
+            { word: "match", exampleEn: "His red socks do not match his green shirt.", exampleAr: "جواربه الحمراء لا تتطابق (لا تتماشى) مع قميصه الأخضر." },
+            { word: "power", exampleEn: "Knowledge is power in today's modern world.", exampleAr: "المعرفة قوة في عالم اليوم الحديث." },
+            { word: "special", exampleEn: "Today is a very special day for our family.", exampleAr: "اليوم هو يوم خاص جداً بالنسبة لعائلتنا." },
+            { word: "unusual", exampleEn: "It is unusual to see heavy snow in this desert area.", exampleAr: "من غير المعتاد رؤية ثلوج كثيفة في هذه المنطقة الصحراوية." },
+            { word: "true", exampleEn: "Is it true that you are moving to Paris next month?", exampleAr: "هل صحيح أنك ستنتقل إلى باريس الشهر المقبل؟" },
+            { word: "sure", exampleEn: "Are you sure you locked the front door?", exampleAr: "هل أنت متأكد أنك أغلقت الباب الأمامي؟" },
+            { word: "certain", exampleEn: "I am certain that our team will win the match today.", exampleAr: "أنا متأكد من أن فريقنا سيفوز بالمباراة اليوم." },
+            { word: "appreciate", exampleEn: "I really appreciate all your hard work on this project.", exampleAr: "أنا أقدر حقاً كل عملك الشاق في هذا المشروع." },
+            { word: "worried", exampleEn: "I was worried when you didn't answer the phone.", exampleAr: "كنت قلقاً عندما لم ترد على الهاتف." },
+            { word: "anxious", exampleEn: "Students are often anxious about their test results.", exampleAr: "غالباً ما يكون الطلاب قلقين بشأن نتائج اختباراتهم." },
+            { word: "help", exampleEn: "Can you help me carry these heavy bags to the car?", exampleAr: "هل يمكنك مساعدتي في حمل هذه الحقائب الثقيلة إلى السيارة؟" },
+            { word: "encourage", exampleEn: "My parents always encourage me to study hard and do my best.", exampleAr: "والدي يشجعانني دائماً على الدراسة بجد وبذل قصارى جهدي." },
+            { word: "mismatch", exampleEn: "There is a clear mismatch between your skills and this job.", exampleAr: "هناك عدم توافق واضح بين مهاراتك وهذه الوظيفة." },
+            { word: "weakness", exampleEn: "Chocolate is my biggest weakness when I'm on a diet.", exampleAr: "الشوكولاتة هي أكبر نقطة ضعف لدي عندما أتبع حمية غذائية." },
+            { word: "common", exampleEn: "Colds and flu are very common in the winter season.", exampleAr: "نزلات البرد والأنفلونزا شائعة جداً في فصل الشتاء." },
+            { word: "usual", exampleEn: "Let's meet at our usual cafe after work.", exampleAr: "دعونا نلتقي في المقهى المعتاد لدينا بعد العمل." },
+            { word: "fake", exampleEn: "The news story on social media turned out to be completely fake.", exampleAr: "اتضح أن القصة الإخبارية على وسائل التواصل الاجتماعي مزيفة تماماً." },
+            { word: "unsure", exampleEn: "He was unsure about which career path to take.", exampleAr: "كان غير متأكد من المسار المهني الذي يجب أن يسلكه." },
+            { word: "uncertain", exampleEn: "The future of the company remains uncertain right now.", exampleAr: "مستقبل الشركة لا يزال غير مؤكد في الوقت الحالي." },
+            { word: "disregard", exampleEn: "Please disregard my previous email, I made a mistake.", exampleAr: "يرجى تجاهل بريدي الإلكتروني السابق، لقد ارتكبت خطأ." },
+            { word: "quiet", exampleEn: "The library was completely quiet so everyone could study.", exampleAr: "كانت المكتبة هادئة تماماً حتى يتمكن الجميع من الدراسة." },
+            { word: "relaxed", exampleEn: "She felt very relaxed after a long holiday at the beach.", exampleAr: "شعرت بالاسترخاء الشديد بعد عطلة طويلة على الشاطئ." },
+            { word: "discourage", exampleEn: "Don't let one failure discourage you from trying again.", exampleAr: "لا تدع فشلاً واحداً يثبط عزيمتك عن المحاولة مرة أخرى." }
+        ];
+
+        // Global variable for speech rate
+        let currentSpeechRate = 0.9;
+
+        // Function to update the speed text display
+        function updateSpeedDisplay() {
+            document.getElementById('speed-display').textContent = `السرعة: ${currentSpeechRate.toFixed(1)}x`;
+        }
+
+        // Function to increase speed
+        function increaseSpeed() {
+            if (currentSpeechRate < 2.0) { // Max speed 2.0x
+                currentSpeechRate += 0.1;
+                updateSpeedDisplay();
+            }
+        }
+
+        // Function to decrease speed
+        function decreaseSpeed() {
+            if (currentSpeechRate > 0.4) { // Min speed 0.4x
+                currentSpeechRate -= 0.1;
+                updateSpeedDisplay();
+            }
+        }
+
+        // Function to handle Text-to-Speech
+        function speakText(text) {
+            // Check if SpeechSynthesis is supported
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                // Set language to US English for clear pronunciation
+                utterance.lang = 'en-US';
+                // Adjust rate based on the user's selected speed
+                utterance.rate = currentSpeechRate; 
+                utterance.pitch = 1;
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Sorry, your browser doesn't support text-to-speech.");
+            }
+        }
+
+        // Function to render cards to the DOM
+        function renderCards() {
+            const grid = document.getElementById('vocab-grid');
+            
+            vocabularyData.forEach((item, index) => {
+                // Create card container
+                const card = document.createElement('div');
+                card.className = 'word-card bg-white rounded-xl shadow-md p-6 border border-gray-100 flex flex-col h-full';
+
+                // Build internal HTML structure for the card
+                card.innerHTML = `
+                    <!-- Word Section -->
+                    <div class="flex justify-between items-center mb-4 border-b pb-3 border-gray-100">
+                        <h2 class="text-xl font-bold text-gray-800">${item.word}</h2>
+                        <button onclick="speakText('${item.word.replace(/'/g, "\\'")}')" class="play-btn text-gray-400 hover:text-blue-600 focus:outline-none p-2 rounded-full hover:bg-blue-50" title="Listen to word">
+                            <i class="fas fa-volume-up text-xl"></i>
+                        </button>
+                    </div>
+
+                    <!-- Example Section -->
+                    <div class="flex-grow flex flex-col justify-center gap-3">
+                        <!-- English Example -->
+                        <div class="flex gap-3 items-start bg-gray-50 p-3 rounded-lg">
+                            <button onclick="speakText('${item.exampleEn.replace(/'/g, "\\'")}')" class="play-btn text-gray-400 hover:text-green-600 focus:outline-none mt-1 shrink-0" title="Listen to example">
+                                <i class="fas fa-play-circle text-lg"></i>
+                            </button>
+                            <p class="text-gray-700 italic font-medium">"${item.exampleEn}"</p>
+                        </div>
+                        
+                        <!-- Arabic Translation -->
+                        <div class="arabic-text text-right text-gray-600 p-2" dir="rtl">
+                            <span class="text-blue-600 font-semibold ml-1">المعنى:</span> 
+                            ${item.exampleAr}
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Initialize the page when DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCards();
+        });
+    </script>
+</body>
+</html>
